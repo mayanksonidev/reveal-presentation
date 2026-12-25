@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+	<title>What is Keycloak?</title>
+
+	<link rel="stylesheet" href="dist/reset.css">
+	<link rel="stylesheet" href="dist/reveal.css">
+	<link rel="stylesheet" href="dist/theme/black.css">
+
+	<style>
+		:root {
+			--bg: #0f1420;
+			--panel: #182033;
+			--line: #263150;
+			--kc: #4d9bff;
+			--ok: #3ddc97;
+			--bad: #ff5c7a;
+			--warn: #ffc857;
+			--text: #e8ecf4;
+			--muted: #8a94a8;
+		}
+
+		body { background: var(--bg); }
+		.reveal { font-family: 'Helvetica Neue', Arial, sans-serif; color: var(--text); }
+		.reveal .slides section { text-align: left; }
+		.reveal .slides section.center { text-align: center; }
+		.reveal h1, .reveal h2, .reveal h3 {
+			color: var(--text); text-transform: none; font-weight: 700; letter-spacing: -0.01em;
+		}
+		.reveal h1 { font-size: 2.6em; }
+		.reveal h2 { font-size: 1.6em; margin-bottom: 0.6em; }
+		.reveal h3 { font-size: 1.2em; }
+		.reveal p, .reveal li { font-size: 0.8em; line-height: 1.4; }
+		.reveal ul { margin-top: 0.4em; }
+
+		.reveal .accent { color: var(--kc); }
+		.reveal .good { color: var(--ok); }
+		.reveal .bad { color: var(--bad); }
+		.reveal .warn { color: var(--warn); }
+		.reveal .muted { color: var(--muted); }
+		.reveal .center { text-align: center; }
+		.reveal .small { font-size: 0.6em; }
+		.reveal code {
+			background: #0b0f19; padding: 0.05em 0.35em; border-radius: 6px;
+			color: var(--warn); font-family: 'SF Mono', Menlo, monospace;
+		}
+
+		.tag {
+			display: inline-block; font-size: 0.5em; letter-spacing: 0.15em; text-transform: uppercase;
+			color: var(--kc); border: 1px solid var(--kc); border-radius: 999px; padding: 0.3em 1em;
+			margin-bottom: 1em;
+		}
+
+		/* Icons */
+		.ico { width: 1.6em; height: 1.6em; display: inline-block; vertical-align: middle; flex-shrink: 0; }
+		.node .ico { width: 120px; height: 120px; display: block; margin: 0 auto 10px; }
+
+		/* Cards */
+		.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 20px; }
+		.card {
+			background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 28px 30px;
+		}
+		.card .n { font-size: 2em; font-weight: 800; color: var(--kc); line-height: 1; }
+		.card h3 { margin: 0.35em 0; }
+		.card p { margin: 0; color: var(--muted); font-size: 0.9em; }
+		.card.good { border-color: var(--ok); }
+		.card.bad { border-color: var(--bad); }
+
+		/* Two columns */
+		.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; margin-top: 24px; }
+		.col {
+			background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 30px 34px;
+		}
+		.col h3 { margin-top: 0; }
+
+		/* Quote */
+		.quote {
+			font-size: 1.7em; line-height: 1.35; font-weight: 600; border-left: 6px solid var(--kc);
+			padding-left: 36px; margin-top: 0.5em;
+		}
+
+		/* Diagrams */
+		.diagram { display: flex; align-items: center; justify-content: center; gap: 36px; margin-top: 30px; }
+		.node {
+			background: var(--panel); border: 2px solid var(--kc); border-radius: 18px;
+			padding: 22px 28px; text-align: center; min-width: 230px; font-size: 0.6em;
+		}
+		.node b { display: block; font-size: 1.5em; color: var(--text); margin-bottom: 4px; }
+		.node.idp { border-color: var(--ok); }
+		.node.app { border-color: var(--warn); }
+		.node.user { border-color: var(--bad); }
+		.arrow { font-size: 0.7em; color: var(--muted); text-align: center; line-height: 1.2; }
+		.arrow span { display: block; font-size: 0.7em; }
+
+		/* What we cover */
+		.reveal ul.agenda { list-style: none; margin: 10px 0 0; padding: 0; display: block; }
+		.reveal ul.agenda li { display: flex; align-items: center; gap: 48px; font-size: 1.6em; margin: 0 0 30px; }
+		.agenda .ico { width: 104px; height: 104px; color: var(--kc); }
+
+		/* Single vertical block */
+		.vblock {
+			display: flex; flex-direction: column; align-items: center; text-align: center; width: 820px;
+			margin: 20px auto 0; background: var(--panel); border: 2px solid var(--kc); border-radius: 28px; padding: 50px 60px;
+		}
+		.vblock .ico { width: 230px; height: 230px; color: var(--kc); }
+		.reveal .vblock h2 { margin: 30px 0 20px; text-align: center; }
+		.reveal .vblock p { margin: 0; color: var(--muted); font-size: 1em; }
+
+		/* Midships logo: set one dimension only, so the aspect ratio stays native */
+		.midships { position: fixed; left: 36px; bottom: 24px; width: auto; height: 34px; z-index: 5; pointer-events: none; }
+
+		.reveal section .kc-card { display: inline-block; background: #fff; border-radius: 24px; padding: 34px 56px; margin-bottom: 50px; }
+		.reveal section .kc-card img { display: block; width: 620px; height: auto; margin: 0; }
+		.reveal section img.shot { display: block; margin: 0 auto; height: 820px; width: auto; max-width: none; max-height: none; border-radius: 16px; border: 2px solid var(--line); }
+
+		.ico.big { width: 130px; height: 130px; color: var(--kc); margin-bottom: 16px; }
+		.ico.big.wide { width: 240px; }
+
+		.trip .node { min-width: 300px; min-height: 280px; }
+		.legs { width: 330px; display: flex; flex-direction: column; gap: 30px; }
+		.leg { font-size: 0.6em; color: var(--muted); text-align: center; }
+		.leg span { display: block; font-size: 2em; line-height: 1; }
+		.leg.good { color: var(--ok); }
+
+		.compare { display: grid; grid-template-columns: 1.6fr 1fr; gap: 56px; }
+		.compare .col { text-align: center; }
+		.forms { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
+		.form { border: 2px solid var(--bad); border-radius: 12px; padding: 14px; background: var(--bg); }
+		.form small { display: block; font-size: 0.45em; color: var(--muted); }
+		.form i, .form u { display: block; height: 14px; border-radius: 4px; margin-top: 10px; background: var(--line); }
+		.form u { background: var(--bad); width: 55%; margin-left: auto; margin-right: auto; }
+		.form.one { border-color: var(--ok); width: 360px; margin: 0 auto; padding: 24px 40px 34px; }
+		.form.one .ico { width: 130px; height: 130px; color: var(--ok); }
+		.form.one b { display: block; font-size: 0.9em; }
+		.form.one i { height: 30px; margin-top: 18px; }
+		.form.one u { height: 36px; margin-top: 22px; background: var(--ok); }
+
+		.chips { display: flex; justify-content: center; gap: 18px; margin-top: 34px; }
+		.chips span { font-size: 0.7em; border: 2px solid var(--ok); color: var(--ok); border-radius: 999px; padding: 0.4em 1.1em; white-space: nowrap; }
+		.vblock { width: 1000px !important; }
+		.col.own { border-color: var(--ok) !important; }
+
+		.reveal section img { box-shadow: none; }
+	</style>
+</head>
+
+<body>
+	<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+		<defs>
+			<symbol id="ico-user" viewBox="0 0 64 64">
+				<circle cx="32" cy="32" r="30" fill="#2a1a24"/>
+				<path d="M12 60 C14 45 22 41 32 41 C42 41 50 45 52 60 Z" fill="#ff5c7a"/>
+				<circle cx="32" cy="26" r="12" fill="#f4c99b"/>
+				<path d="M18 18 L29 23" stroke="#0f1420" stroke-width="3.2" stroke-linecap="round"/>
+				<path d="M46 18 L35 23" stroke="#0f1420" stroke-width="3.2" stroke-linecap="round"/>
+				<circle cx="26" cy="28" r="2" fill="#0f1420"/>
+				<circle cx="38" cy="28" r="2" fill="#0f1420"/>
+				<path d="M26 36 Q32 31 38 36" stroke="#0f1420" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+			</symbol>
+			<symbol id="ico-service" viewBox="0 0 64 64">
+				<rect x="8" y="8" width="48" height="14" rx="3" fill="#182033" stroke="#4d9bff" stroke-width="3"/>
+				<rect x="8" y="25" width="48" height="14" rx="3" fill="#182033" stroke="#4d9bff" stroke-width="3"/>
+				<rect x="8" y="42" width="48" height="14" rx="3" fill="#182033" stroke="#4d9bff" stroke-width="3"/>
+				<circle cx="17" cy="15" r="2.5" fill="#3ddc97"/>
+				<circle cx="17" cy="32" r="2.5" fill="#3ddc97"/>
+				<circle cx="17" cy="49" r="2.5" fill="#3ddc97"/>
+				<line x1="27" y1="15" x2="47" y2="15" stroke="#4d9bff" stroke-width="3" stroke-linecap="round"/>
+				<line x1="27" y1="32" x2="47" y2="32" stroke="#4d9bff" stroke-width="3" stroke-linecap="round"/>
+				<line x1="27" y1="49" x2="47" y2="49" stroke="#4d9bff" stroke-width="3" stroke-linecap="round"/>
+			</symbol>
+			<symbol id="ico-happy" viewBox="0 0 64 64">
+				<circle cx="32" cy="32" r="30" fill="#16263f"/>
+				<path d="M12 60 C14 45 22 41 32 41 C42 41 50 45 52 60 Z" fill="#4d9bff"/>
+				<circle cx="32" cy="26" r="13" fill="#f4c99b"/>
+				<circle cx="27" cy="24" r="1.8" fill="#0f1420"/>
+				<circle cx="37" cy="24" r="1.8" fill="#0f1420"/>
+				<path d="M25 30 Q32 37 39 30" stroke="#0f1420" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+			</symbol>
+			<symbol id="ico-shield" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 6l22 8v16c0 14-9 23-22 28C19 53 10 44 10 30V14z"/><path d="M22 31l7 7 13-14"/></g></symbol>
+			<symbol id="ico-sso" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="32" r="12"/><circle cx="20" cy="32" r="3"/><path d="M32 32h26M48 32v11M58 32v9"/></g></symbol>
+			<symbol id="ico-building" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 58h48M14 58V8h36v50M26 58V46h12v12M23 18h4M37 18h4M23 28h4M37 28h4M23 37h4M37 37h4"/></g></symbol>
+			<symbol id="ico-app" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="10" width="52" height="44" rx="5"/><path d="M6 22h52M13 16h1M20 16h1"/></g></symbol>
+			<symbol id="ico-db" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="32" cy="13" rx="20" ry="7"/><path d="M12 13v38c0 4 9 7 20 7s20-3 20-7V13M12 26c0 4 9 7 20 7s20-3 20-7M12 39c0 4 9 7 20 7s20-3 20-7"/></g></symbol>
+			<symbol id="ico-keycard" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="14" width="52" height="36" rx="5"/><rect x="13" y="23" width="13" height="10" rx="2"/><path d="M13 42h24M40 23c4 3 4 8 0 11M46 19c7 5 7 14 0 19"/></g></symbol>
+			<symbol id="ico-person" viewBox="0 0 40 46"><g transform="translate(0 0) scale(1)"><circle cx="20" cy="12" r="10" fill="#4d9bff"/><path d="M2 44 C3 30 10 25 20 25 C30 25 37 30 38 44 Z" fill="#4d9bff"/></g></symbol>
+			<symbol id="ico-group" viewBox="0 0 120 64"><g transform="translate(2 2) scale(0.7)"><circle cx="20" cy="12" r="10" fill="#2f6fc4"/><path d="M2 44 C3 30 10 25 20 25 C30 25 37 30 38 44 Z" fill="#2f6fc4"/></g><g transform="translate(46 0) scale(0.7)"><circle cx="20" cy="12" r="10" fill="#2f6fc4"/><path d="M2 44 C3 30 10 25 20 25 C30 25 37 30 38 44 Z" fill="#2f6fc4"/></g><g transform="translate(90 2) scale(0.7)"><circle cx="20" cy="12" r="10" fill="#2f6fc4"/><path d="M2 44 C3 30 10 25 20 25 C30 25 37 30 38 44 Z" fill="#2f6fc4"/></g><g transform="translate(22 26) scale(0.82)"><circle cx="20" cy="12" r="10" fill="#4d9bff"/><path d="M2 44 C3 30 10 25 20 25 C30 25 37 30 38 44 Z" fill="#4d9bff"/></g><g transform="translate(66 26) scale(0.82)"><circle cx="20" cy="12" r="10" fill="#4d9bff"/><path d="M2 44 C3 30 10 25 20 25 C30 25 37 30 38 44 Z" fill="#4d9bff"/></g></symbol>
+			<symbol id="ico-finger" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 22c8-16 30-16 37 1M11 42c2-4 2-8 2-11M19 52c4-7 4-13 4-20a9 9 0 0 1 18 0c0 3 0 6-1 9M29 57c5-9 4-17 3-25M39 55c2-3 3-6 3-9M51 44c1-4 1-9 1-13"/></g></symbol>
+			<symbol id="ico-idcard" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="14" width="52" height="36" rx="5"/><circle cx="21" cy="28" r="6"/><path d="M12 43c2-9 16-9 18 0M37 27h13M37 37h9"/></g></symbol>
+			<symbol id="ico-check" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="26"/><path d="M20 33l8 8 16-17"/></g></symbol>
+		</defs>
+	</svg>
+
+	<img class="midships" src="assets/midships-logo-white.png" alt="Midships">
+
+	<div class="reveal">
+		<div class="slides">
+
+			<section data-background-gradient="linear-gradient(135deg,#0f1420 0%,#16264a 100%)" class="center">
+				<div class="kc-card"><img src="assets/keycloak-logo.svg" alt="Keycloak"></div>
+				<h1>What is <span class="accent">Keycloak</span>?</h1>
+				<p class="muted">And why you would use it</p>
+				<aside class="notes">
+0:00. Video 2. Last time: IAM fundamentals. Today: what Keycloak is and why use it.
+				</aside>
+			</section>
+
+			<section>
+				<div class="tag">What Keycloak is</div>
+				<h2>A free, open-source IAM server</h2>
+				<div class="cards">
+					<div class="card"><svg class="ico big"><use href="#ico-idcard"/></svg><h3>IAM server</h3><p>Identity and access management.</p></div>
+					<div class="card fragment"><svg class="ico big"><use href="#ico-building"/></svg><h3>Built by Red Hat</h3><p>Free and open source.</p></div>
+					<div class="card fragment"><svg class="ico big wide"><use href="#ico-group"/></svg><h3>CNCF project</h3><p>Now a community project under the Cloud Native Computing Foundation.</p></div>
+				</div>
+				<aside class="notes">
+Keycloak is a free, open-source identity and access management server. Red Hat built it, and it now runs as a community project under the CNCF.
+				</aside>
+			</section>
+
+			<section>
+				<div class="tag">What Keycloak is</div>
+				<h2>It sits between your users and your apps</h2>
+				<div class="diagram trip">
+					<div class="node user"><svg class="ico"><use href="#ico-happy"/></svg><b>User</b>browser</div>
+					<div class="legs">
+						<div class="leg fragment" data-fragment-index="1">1 · opens the app<span>→</span></div>
+					</div>
+					<div class="node app"><svg class="ico"><use href="#ico-app"/></svg><b>App</b>never handles the password</div>
+					<div class="legs">
+						<div class="leg fragment" data-fragment-index="2">2 · sends the user to sign in<span>→</span></div>
+						<div class="leg good fragment" data-fragment-index="4"><span>←</span>4 · verified identity</div>
+					</div>
+					<div class="node idp"><svg class="ico"><use href="#ico-service"/></svg><b>Keycloak</b>checks who you are</div>
+				</div>
+				<p class="fragment center" data-fragment-index="3" style="margin-top:50px">3 · The user types the password <span class="accent">into Keycloak</span>, not into the app.</p>
+				<aside class="notes">
+The round trip: the user opens the app, the app sends the user to Keycloak, the user signs in there, and Keycloak returns a verified identity. The app never handles the password itself.
+				</aside>
+			</section>
+
+			<section>
+				<div class="tag">What Keycloak is</div>
+				<div class="vblock">
+					<svg class="ico"><use href="#ico-service"/></svg>
+					<h2>The key word is <span class="accent">server</span></h2>
+					<p>Keycloak runs as its own service that your apps talk to.</p>
+				</div>
+				<p class="fragment center" style="margin-top:36px">You run it, so accounts and sign-ins stay on <span class="good">your own infrastructure</span>.</p>
+				<aside class="notes">
+The key word is server: Keycloak runs as its own service that your apps talk to. You choose where it runs, so user accounts stay on your own infrastructure.
+				</aside>
+			</section>
+
+			<section class="center">
+				<div class="tag">keycloak.org</div>
+				<img class="shot" src="assets/project-page.png" alt="Keycloak project home page">
+				<aside class="notes">
+Show on screen: the Keycloak logo and the project page. Switch to a live browser here if you prefer.
+				</aside>
+			</section>
+
+			<section class="center">
+				<div class="tag">Admin console · sign-in</div>
+				<img class="shot" src="assets/admin-login.png" alt="Keycloak admin console login screen">
+				<aside class="notes">
+Show on screen: the admin console login screen (local Keycloak 26.8.3).
+				</aside>
+			</section>
+
+			<section>
+				<div class="tag">Why use it</div>
+				<h2>Without it, every app rebuilds sign-in</h2>
+				<div class="compare">
+					<div class="col">
+						<h3 class="bad">Before: 10 apps, 10 logins</h3>
+						<div class="forms"><div class="form"><small>App 1</small><i></i><i></i><u></u></div><div class="form"><small>App 2</small><i></i><i></i><u></u></div><div class="form"><small>App 3</small><i></i><i></i><u></u></div><div class="form"><small>App 4</small><i></i><i></i><u></u></div><div class="form"><small>App 5</small><i></i><i></i><u></u></div><div class="form"><small>App 6</small><i></i><i></i><u></u></div><div class="form"><small>App 7</small><i></i><i></i><u></u></div><div class="form"><small>App 8</small><i></i><i></i><u></u></div><div class="form"><small>App 9</small><i></i><i></i><u></u></div><div class="form"><small>App 10</small><i></i><i></i><u></u></div></div>
+						<p class="muted small">Each with its own login, password storage and reset flow.</p>
+					</div>
+					<div class="col fragment">
+						<h3 class="good">After: one shared sign-in</h3>
+						<div class="form one"><svg class="ico"><use href="#ico-keycard"/></svg><b>Keycloak</b><i></i><i></i><u></u></div>
+						<p class="muted small">Every app uses the same one.</p>
+					</div>
+				</div>
+				<aside class="notes">
+1:30. Without a shared identity server, each app builds its own login, password storage and reset flow. Keycloak moves that work into one place.
+				</aside>
+			</section>
+
+			<section>
+				<div class="tag">Why use it</div>
+				<h2>Built in, so you do not rebuild it</h2>
+				<ul class="agenda">
+					<li class="fragment"><svg class="ico"><use href="#ico-sso"/></svg>Single sign-on</li>
+					<li class="fragment"><svg class="ico"><use href="#ico-check"/></svg>Standard protocols</li>
+					<li class="fragment"><svg class="ico"><use href="#ico-person"/></svg>Social login</li>
+					<li class="fragment"><svg class="ico"><use href="#ico-finger"/></svg>Multi-factor authentication</li>
+					<li class="fragment"><svg class="ico"><use href="#ico-db"/></svg>Directory federation</li>
+				</ul>
+				<aside class="notes">
+Keycloak covers the sign-in work that every app would otherwise rebuild. These five features ship built in. One slide each follows.
+				</aside>
+			</section>
+
+			<section>
+				<div class="tag">Built in · 1 of 5</div>
+				<div class="vblock">
+					<svg class="ico"><use href="#ico-sso"/></svg>
+					<h2>Single sign-on</h2>
+					<p>Sign in once, then move between apps without signing in again.</p>
+				</div>
+				<aside class="notes">
+A user signs in once and moves between apps without signing in again.
+				</aside>
+			</section>
+
+			<section>
+				<div class="tag">Built in · 2 of 5</div>
+				<div class="vblock">
+					<svg class="ico"><use href="#ico-check"/></svg>
+					<h2>Standard protocols</h2>
+					<p>Modern apps and older enterprise tools both fit.</p>
+					<div class="chips"><span>OpenID Connect</span><span>OAuth 2.0</span><span>SAML 2.0</span></div>
+				</div>
+				<aside class="notes">
+OpenID Connect and OAuth 2.0 for modern apps, SAML 2.0 for older enterprise tools.
+				</aside>
+			</section>
+
+			<section>
+				<div class="tag">Built in · 3 of 5</div>
+				<div class="vblock">
+					<svg class="ico"><use href="#ico-person"/></svg>
+					<h2>Social login</h2>
+					<p>Users sign in with an account they already have. Set up in the console.</p>
+					<div class="chips"><span>Google</span><span>GitHub</span></div>
+				</div>
+				<aside class="notes">
+Let users sign in with Google or GitHub, configured in the console.
+				</aside>
+			</section>
+
+			<section>
+				<div class="tag">Built in · 4 of 5</div>
+				<div class="vblock">
+					<svg class="ico"><use href="#ico-finger"/></svg>
+					<h2>Multi-factor authentication</h2>
+					<p>A second proof of identity, turned on per realm.</p>
+					<div class="chips"><span>One-time codes</span><span>Passkeys</span></div>
+				</div>
+				<aside class="notes">
+One-time codes and passkeys, turned on per realm.
+				</aside>
+			</section>
+
+			<section>
+				<div class="tag">Built in · 5 of 5</div>
+				<div class="vblock">
+					<svg class="ico"><use href="#ico-db"/></svg>
+					<h2>Directory federation</h2>
+					<p>Existing users keep their existing accounts.</p>
+					<div class="chips"><span>LDAP</span><span>Active Directory</span></div>
+				</div>
+				<aside class="notes">
+LDAP and Active Directory users keep their existing accounts, so existing directories keep working.
+				</aside>
+			</section>
+
+			<section>
+				<div class="tag">Optional comparison</div>
+				<h2>Hosted service or your own server?</h2>
+				<div class="cols">
+					<div class="col center"><svg class="ico big"><use href="#ico-building"/></svg><h3>Auth0 and Okta</h3><p>Hosted: they run in the cloud for you.</p></div>
+					<div class="col center own"><svg class="ico big"><use href="#ico-service"/></svg><h3 class="good">Keycloak</h3><p>Runs on your own servers: you control the data and the cost.</p></div>
+				</div>
+				<aside class="notes">
+Auth0 and Okta run in the cloud for you. Keycloak runs on your own servers, so you control the data and the cost. Ends around 4:00.
+				</aside>
+			</section>
+
+			<section data-background-gradient="linear-gradient(135deg,#0f1420 0%,#16264a 100%)" class="center">
+				<div class="tag">Recap</div>
+				<h1>One place to <span class="accent">sign in</span></h1>
+				<p class="muted">Open source · Standards-based · Runs where you choose</p>
+				<aside class="notes">
+Recap: Keycloak is an open-source IAM server that your apps talk to, so sign-in is built once.
+				</aside>
+			</section>
+
+		</div>
+	</div>
+
+	<script src="dist/reveal.js"></script>
+	<script src="dist/plugin/notes.js"></script>
+	<script>
+		Reveal.initialize({
+			width: 1920,
+			height: 1080,
+			margin: 0.06,
+			hash: true,
+			controls: true,
+			progress: true,
+			slideNumber: 'c/t',
+			transition: 'slide',
+			plugins: [RevealNotes]
+		});
+	</script>
+</body>
+
+</html>
