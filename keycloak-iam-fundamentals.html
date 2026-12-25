@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+	<title>IAM fundamentals</title>
+
+	<link rel="stylesheet" href="dist/reset.css">
+	<link rel="stylesheet" href="dist/reveal.css">
+	<link rel="stylesheet" href="dist/theme/black.css">
+
+	<style>
+		:root {
+			--bg: #0f1420;
+			--panel: #182033;
+			--line: #263150;
+			--kc: #4d9bff;
+			--ok: #3ddc97;
+			--bad: #ff5c7a;
+			--warn: #ffc857;
+			--text: #e8ecf4;
+			--muted: #8a94a8;
+		}
+
+		body { background: var(--bg); }
+		.reveal { font-family: 'Helvetica Neue', Arial, sans-serif; color: var(--text); }
+		.reveal .slides section { text-align: left; }
+		.reveal .slides section.center { text-align: center; }
+		.reveal h1, .reveal h2, .reveal h3 {
+			color: var(--text); text-transform: none; font-weight: 700; letter-spacing: -0.01em;
+		}
+		.reveal h1 { font-size: 2.6em; }
+		.reveal h2 { font-size: 1.6em; margin-bottom: 0.6em; }
+		.reveal h3 { font-size: 1.2em; }
+		.reveal p, .reveal li { font-size: 0.8em; line-height: 1.4; }
+		.reveal ul { margin-top: 0.4em; }
+
+		.reveal .accent { color: var(--kc); }
+		.reveal .good { color: var(--ok); }
+		.reveal .bad { color: var(--bad); }
+		.reveal .warn { color: var(--warn); }
+		.reveal .muted { color: var(--muted); }
+		.reveal .center { text-align: center; }
+		.reveal .small { font-size: 0.6em; }
+		.reveal code {
+			background: #0b0f19; padding: 0.05em 0.35em; border-radius: 6px;
+			color: var(--warn); font-family: 'SF Mono', Menlo, monospace;
+		}
+
+		.tag {
+			display: inline-block; font-size: 0.5em; letter-spacing: 0.15em; text-transform: uppercase;
+			color: var(--kc); border: 1px solid var(--kc); border-radius: 999px; padding: 0.3em 1em;
+			margin-bottom: 1em;
+		}
+
+		/* Icons */
+		.ico { width: 1.6em; height: 1.6em; display: inline-block; vertical-align: middle; flex-shrink: 0; }
+		.node .ico { width: 120px; height: 120px; display: block; margin: 0 auto 10px; }
+
+		/* Cards */
+		.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 20px; }
+		.card {
+			background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 28px 30px;
+		}
+		.card .n { font-size: 2em; font-weight: 800; color: var(--kc); line-height: 1; }
+		.card h3 { margin: 0.35em 0; }
+		.card p { margin: 0; color: var(--muted); font-size: 0.9em; }
+		.card.good { border-color: var(--ok); }
+		.card.bad { border-color: var(--bad); }
+
+		/* Two columns */
+		.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; margin-top: 24px; }
+		.col {
+			background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 30px 34px;
+		}
+		.col h3 { margin-top: 0; }
+
+		/* Quote */
+		.quote {
+			font-size: 1.7em; line-height: 1.35; font-weight: 600; border-left: 6px solid var(--kc);
+			padding-left: 36px; margin-top: 0.5em;
+		}
+
+		/* Diagrams */
+		.diagram { display: flex; align-items: center; justify-content: center; gap: 36px; margin-top: 30px; }
+		.node {
+			background: var(--panel); border: 2px solid var(--kc); border-radius: 18px;
+			padding: 22px 28px; text-align: center; min-width: 230px; font-size: 0.6em;
+		}
+		.node b { display: block; font-size: 1.5em; color: var(--text); margin-bottom: 4px; }
+		.node.idp { border-color: var(--ok); }
+		.node.app { border-color: var(--warn); }
+		.node.user { border-color: var(--bad); }
+		.arrow { font-size: 0.7em; color: var(--muted); text-align: center; line-height: 1.2; }
+		.arrow span { display: block; font-size: 0.7em; }
+
+		/* Many apps vs one IAM */
+		.grid10 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; width: 60%; margin: 20px auto 0; }
+		.grid10 div {
+			background: var(--panel); border: 1px solid var(--bad); border-radius: 10px; padding: 14px 6px;
+			text-align: center; font-size: 0.45em; color: var(--muted);
+		}
+		.grid10 div b { display: block; font-size: 1.8em; color: var(--bad); }
+		.hub {
+			margin: 30px auto 0; width: 60%; background: #12301f; border: 2px solid var(--ok); border-radius: 14px;
+			padding: 18px; text-align: center; font-size: 0.6em; color: var(--ok); font-weight: 700;
+		}
+
+		/* Hierarchy */
+		.tree { font-family: 'SF Mono', Menlo, monospace; font-size: 0.6em; line-height: 1.8; margin-top: 16px; }
+		.tree .k { color: var(--kc); }
+		.tree .r { color: var(--ok); }
+		.tree .u { color: var(--warn); }
+		.tree .m { color: var(--muted); }
+
+		/* Status code table */
+		table.codes { font-size: 0.6em; margin: 24px auto 0; border-collapse: collapse; width: 90%; }
+		table.codes th, table.codes td { border: 1px solid var(--line); padding: 18px 24px; text-align: left; }
+		table.codes th { background: var(--panel); color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85em; }
+		table.codes td.code { font-size: 1.6em; font-weight: 800; width: 14%; }
+
+		/* Before / after */
+		.perm { font-family: 'SF Mono', Menlo, monospace; font-size: 0.55em; line-height: 1.7; }
+		.perm .x { color: var(--bad); text-decoration: line-through; }
+		.perm .y { color: var(--ok); }
+
+		.stat { font-size: 0.6em; color: var(--muted); margin-top: 24px; }
+
+		/* Chat skit (hook) */
+		.chat { display: flex; flex-direction: column; gap: 20px; margin: 10px auto 0; width: 80%; }
+		.bubble { max-width: 68%; padding: 18px 26px; border-radius: 24px; font-size: 0.7em; line-height: 1.3; }
+		.bubble .who {
+			display: flex; align-items: center; gap: 12px; font-size: 0.6em; opacity: 0.8; margin-bottom: 6px;
+			text-transform: uppercase; letter-spacing: 0.1em;
+		}
+		.bubble .who .ico { width: 2.4em; height: 2.4em; }
+		.bubble.me { align-self: flex-end; background: var(--kc); color: #fff; border-bottom-right-radius: 6px; }
+		.bubble.svc { align-self: flex-start; background: var(--panel); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
+
+
+		/* What we cover */
+		.reveal ul.agenda { list-style: none; margin: 10px 0 0; padding: 0; display: block; }
+		.reveal ul.agenda li { display: flex; align-items: center; gap: 48px; font-size: 1.6em; margin: 0 0 30px; }
+		.agenda .ico { width: 104px; height: 104px; color: var(--kc); }
+
+		/* Single vertical block */
+		.vblock {
+			display: flex; flex-direction: column; align-items: center; text-align: center; width: 820px;
+			margin: 20px auto 0; background: var(--panel); border: 2px solid var(--kc); border-radius: 28px; padding: 50px 60px;
+		}
+		.vblock .ico { width: 230px; height: 230px; color: var(--kc); }
+		.reveal .vblock h2 { margin: 30px 0 20px; text-align: center; }
+		.reveal .vblock p { margin: 0; color: var(--muted); font-size: 1em; }
+
+		/* Question, methods, output: stacked in order of appearance */
+		.steps { display: flex; flex-direction: column; gap: 24px; width: 1450px; margin: 10px auto 0; }
+		.step { display: flex; align-items: center; gap: 40px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 30px 44px; }
+		.step .ico { width: 100px; height: 100px; color: var(--kc); }
+		.reveal .step h3 { margin: 0 0 6px; font-size: 0.7em; color: var(--kc); }
+		.reveal .step p { margin: 0; font-size: 0.95em; }
+
+		/* Apps */
+		.apps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; margin-top: 20px; }
+		.app-tile { background: var(--panel); border: 1px solid var(--bad); border-radius: 16px; padding: 22px 10px; text-align: center; font-size: 0.7em; font-weight: 700; }
+		.app-tile .ico { width: 80px; height: 80px; color: var(--bad); display: block; margin: 8px auto; }
+		.app-tile small { display: block; font-size: 0.65em; font-weight: 400; color: var(--muted); }
+
+		.employee { width: 190px; height: 190px; display: block; margin: 0 auto 16px; }
+
+		/* Hotel */
+		.keycard { width: 300px; height: 300px; color: var(--kc); display: block; margin: 0 auto 20px; }
+		.reveal p.quote { font-size: 1.3em; display: table; }
+		.doors { display: flex; justify-content: center; gap: 160px; margin-top: 10px; }
+		.door { text-align: center; }
+		.door .ico { width: 360px; height: 470px; display: block; margin: 0 auto 16px; }
+		.reveal .door h3 { text-align: center; margin: 0; }
+		.reveal .door p { margin: 6px 0 0; }
+
+		/* User, group, role */
+		.reveal .node .ico.wide { width: 240px; }
+		.identity .node { min-width: 330px; min-height: 290px; }
+
+		.reveal section img { border: none; box-shadow: none; background: none; }
+	</style>
+</head>
+
+<body>
+	<!-- Icon library: user (angry) and service -->
+	<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+		<defs>
+			<symbol id="ico-user" viewBox="0 0 64 64">
+				<circle cx="32" cy="32" r="30" fill="#2a1a24"/>
+				<path d="M12 60 C14 45 22 41 32 41 C42 41 50 45 52 60 Z" fill="#ff5c7a"/>
+				<circle cx="32" cy="26" r="12" fill="#f4c99b"/>
+				<path d="M18 18 L29 23" stroke="#0f1420" stroke-width="3.2" stroke-linecap="round"/>
+				<path d="M46 18 L35 23" stroke="#0f1420" stroke-width="3.2" stroke-linecap="round"/>
+				<circle cx="26" cy="28" r="2" fill="#0f1420"/>
+				<circle cx="38" cy="28" r="2" fill="#0f1420"/>
+				<path d="M26 36 Q32 31 38 36" stroke="#0f1420" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+			</symbol>
+			<symbol id="ico-service" viewBox="0 0 64 64">
+				<rect x="8" y="8" width="48" height="14" rx="3" fill="#182033" stroke="#4d9bff" stroke-width="3"/>
+				<rect x="8" y="25" width="48" height="14" rx="3" fill="#182033" stroke="#4d9bff" stroke-width="3"/>
+				<rect x="8" y="42" width="48" height="14" rx="3" fill="#182033" stroke="#4d9bff" stroke-width="3"/>
+				<circle cx="17" cy="15" r="2.5" fill="#3ddc97"/>
+				<circle cx="17" cy="32" r="2.5" fill="#3ddc97"/>
+				<circle cx="17" cy="49" r="2.5" fill="#3ddc97"/>
+				<line x1="27" y1="15" x2="47" y2="15" stroke="#4d9bff" stroke-width="3" stroke-linecap="round"/>
+				<line x1="27" y1="32" x2="47" y2="32" stroke="#4d9bff" stroke-width="3" stroke-linecap="round"/>
+				<line x1="27" y1="49" x2="47" y2="49" stroke="#4d9bff" stroke-width="3" stroke-linecap="round"/>
+			</symbol>
+			<symbol id="ico-happy" viewBox="0 0 64 64">
+				<circle cx="32" cy="32" r="30" fill="#16263f"/>
+				<path d="M12 60 C14 45 22 41 32 41 C42 41 50 45 52 60 Z" fill="#4d9bff"/>
+				<circle cx="32" cy="26" r="13" fill="#f4c99b"/>
+				<circle cx="27" cy="24" r="1.8" fill="#0f1420"/>
+				<circle cx="37" cy="24" r="1.8" fill="#0f1420"/>
+				<path d="M25 30 Q32 37 39 30" stroke="#0f1420" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+			</symbol>
+			<symbol id="ico-idcard" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="14" width="52" height="36" rx="5"/><circle cx="21" cy="28" r="6"/><path d="M12 43c2-9 16-9 18 0M37 27h13M37 37h9"/></g></symbol>
+			<symbol id="ico-finger" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 22c8-16 30-16 37 1M11 42c2-4 2-8 2-11M19 52c4-7 4-13 4-20a9 9 0 0 1 18 0c0 3 0 6-1 9M29 57c5-9 4-17 3-25M39 55c2-3 3-6 3-9M51 44c1-4 1-9 1-13"/></g></symbol>
+			<symbol id="ico-shield" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 6l22 8v16c0 14-9 23-22 28C19 53 10 44 10 30V14z"/><path d="M22 31l7 7 13-14"/></g></symbol>
+			<symbol id="ico-sso" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="32" r="12"/><circle cx="20" cy="32" r="3"/><path d="M32 32h26M48 32v11M58 32v9"/></g></symbol>
+			<symbol id="ico-blocks" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="35" width="22" height="22" rx="3"/><rect x="35" y="35" width="22" height="22" rx="3"/><rect x="21" y="7" width="22" height="22" rx="3"/></g></symbol>
+			<symbol id="ico-building" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 58h48M14 58V8h36v50M26 58V46h12v12M23 18h4M37 18h4M23 28h4M37 28h4M23 37h4M37 37h4"/></g></symbol>
+			<symbol id="ico-app" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="10" width="52" height="44" rx="5"/><path d="M6 22h52M13 16h1M20 16h1"/></g></symbol>
+			<symbol id="ico-db" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="32" cy="13" rx="20" ry="7"/><path d="M12 13v38c0 4 9 7 20 7s20-3 20-7V13M12 26c0 4 9 7 20 7s20-3 20-7M12 39c0 4 9 7 20 7s20-3 20-7"/></g></symbol>
+			<symbol id="ico-question" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="26"/><path d="M24 25c1-11 17-11 16 0 0 7-8 7-8 14M32 48v.5"/></g></symbol>
+			<symbol id="ico-check" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="26"/><path d="M20 33l8 8 16-17"/></g></symbol>
+			<symbol id="ico-badge" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 38l-8 20 11-4 5 9 4-18M42 38l8 20-11-4-5 9-4-18"/><circle cx="32" cy="24" r="19"/><path d="M32 13l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z"/></g></symbol>
+			<symbol id="ico-keycard" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="14" width="52" height="36" rx="5"/><rect x="13" y="23" width="13" height="10" rx="2"/><path d="M13 42h24M40 23c4 3 4 8 0 11M46 19c7 5 7 14 0 19"/></g></symbol>
+			<symbol id="ico-person" viewBox="0 0 40 46"><g transform="translate(0 0) scale(1)"><circle cx="20" cy="12" r="10" fill="#4d9bff"/><path d="M2 44 C3 30 10 25 20 25 C30 25 37 30 38 44 Z" fill="#4d9bff"/></g></symbol>
+			<symbol id="ico-group" viewBox="0 0 120 64"><g transform="translate(2 2) scale(0.7)"><circle cx="20" cy="12" r="10" fill="#2f6fc4"/><path d="M2 44 C3 30 10 25 20 25 C30 25 37 30 38 44 Z" fill="#2f6fc4"/></g><g transform="translate(46 0) scale(0.7)"><circle cx="20" cy="12" r="10" fill="#2f6fc4"/><path d="M2 44 C3 30 10 25 20 25 C30 25 37 30 38 44 Z" fill="#2f6fc4"/></g><g transform="translate(90 2) scale(0.7)"><circle cx="20" cy="12" r="10" fill="#2f6fc4"/><path d="M2 44 C3 30 10 25 20 25 C30 25 37 30 38 44 Z" fill="#2f6fc4"/></g><g transform="translate(22 26) scale(0.82)"><circle cx="20" cy="12" r="10" fill="#4d9bff"/><path d="M2 44 C3 30 10 25 20 25 C30 25 37 30 38 44 Z" fill="#4d9bff"/></g><g transform="translate(66 26) scale(0.82)"><circle cx="20" cy="12" r="10" fill="#4d9bff"/><path d="M2 44 C3 30 10 25 20 25 C30 25 37 30 38 44 Z" fill="#4d9bff"/></g></symbol>
+			<symbol id="ico-door-open" viewBox="0 0 100 130">
+				<rect x="14" y="6" width="72" height="118" fill="#12301f" stroke="#3ddc97" stroke-width="4"/>
+				<path d="M14 6 L58 20 L58 128 L14 124 Z" fill="#1f5a3d" stroke="#3ddc97" stroke-width="4" stroke-linejoin="round"/>
+				<circle cx="49" cy="72" r="4" fill="#ffc857"/>
+				<path d="M64 66 l7 7 12-15" fill="none" stroke="#3ddc97" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+			</symbol>
+			<symbol id="ico-door-locked" viewBox="0 0 100 130">
+				<rect x="14" y="6" width="72" height="118" fill="#3a1823" stroke="#ff5c7a" stroke-width="4"/>
+				<rect x="24" y="16" width="52" height="40" rx="2" fill="none" stroke="#ff5c7a" stroke-width="2.5"/>
+				<circle cx="72" cy="72" r="4" fill="#ffc857"/>
+				<path d="M39 82 v-9 a11 11 0 0 1 22 0 v9" fill="none" stroke="#e8ecf4" stroke-width="5"/>
+				<rect x="32" y="80" width="36" height="30" rx="4" fill="#ff5c7a"/>
+				<circle cx="50" cy="93" r="4" fill="#3a1823"/><path d="M50 95 v7" stroke="#3a1823" stroke-width="4" stroke-linecap="round"/>
+			</symbol>
+		</defs>
+	</svg>
+
+
+	<div class="reveal">
+		<div class="slides">
+
+			<!-- 1. Title -->
+			<section data-background-gradient="linear-gradient(135deg,#0f1420 0%,#16264a 100%)" class="center">
+				<h1 style="font-size:3.2em">IAM <span class="accent">fundamentals</span></h1>
+				<p class="muted" style="font-size:.7em">Who are you? What are you allowed to do?</p>
+				<aside class="notes">
+					Open with the title only, then go straight into the hook.
+				</aside>
+			</section>
+
+			<!-- 2. Hook -->
+			<section>
+				<div class="chat">
+					<div class="bubble me fragment"><div class="who"><svg class="ico"><use href="#ico-user"/></svg>User</div>Do you know who I am?</div>
+					<div class="bubble svc fragment"><div class="who"><svg class="ico"><use href="#ico-service"/></svg>Service</div>No. Show me some ID.</div>
+					<div class="bubble me fragment"><div class="who"><svg class="ico"><use href="#ico-user"/></svg>User</div>Okay… do you know what I can do?</div>
+					<div class="bubble svc fragment"><div class="who"><svg class="ico"><use href="#ico-service"/></svg>Service</div>No. Show me some access tokens.</div>
+				</div>
+				<p class="fragment center" style="margin-top:36px; font-size:.75em">That conversation happens every time you click “Sign in with Google”.</p>
+				<p class="fragment center accent" style="margin-top:30px; font-size:.75em">By the end of this video, you’ll be able to explain how a service checks who you are, decides what you can do, and lets you sign in once to many apps.</p>
+				<aside class="notes">
+					Play the skit: the user asks the service who they are and what they can do, and the service keeps asking for ID and access tokens.
+					Let the fragments land one at a time for the comedy.
+					Then open on a real sign-in button and click it so the viewer sees the redirect.
+					Ask: who is asking whom for what, and who decides yes or no?
+					Promise the outcome: explain how a service checks who you are, decides what you can do, and lets you sign in once to many apps.
+				</aside>
+			</section>
+
+			<!-- What we cover -->
+			<section>
+				<h2>What we cover</h2>
+				<ul class="agenda">
+					<li><svg class="ico"><use href="#ico-idcard"/></svg>What IAM is</li>
+					<li><svg class="ico"><use href="#ico-finger"/></svg>Authentication (AuthN)</li>
+					<li><svg class="ico"><use href="#ico-shield"/></svg>Authorisation (AuthZ)</li>
+					<li><svg class="ico"><use href="#ico-group"/></svg>Users, roles and least privilege</li>
+					<li><svg class="ico"><use href="#ico-sso"/></svg>Single sign-on: OAuth, OIDC and SAML</li>
+					<li><svg class="ico"><use href="#ico-blocks"/></svg>How Keycloak ties it together</li>
+				</ul>
+				<aside class="notes">Use this slide as the run-of-show reference.</aside>
+			</section>
+
+			<!-- IAM 1 -->
+			<section>
+				<div class="tag">What IAM is · 1 of 3</div>
+				<div class="vblock">
+					<svg class="ico"><use href="#ico-idcard"/></svg>
+					<h2>Who are you?</h2>
+					<p>Identity: accounts, sign-in, and proof that a person or service is who they say they are.</p>
+				</div>
+				<aside class="notes">IAM answers this first for every system: who are you?</aside>
+			</section>
+
+			<!-- IAM 2 -->
+			<section>
+				<div class="tag">What IAM is · 2 of 3</div>
+				<div class="vblock">
+					<svg class="ico"><use href="#ico-shield"/></svg>
+					<h2>What are you allowed to do?</h2>
+					<p>Access: roles, permissions and policies that decide each action.</p>
+				</div>
+				<aside class="notes">Once identity is known, access rules decide each action.</aside>
+			</section>
+
+			<!-- IAM 3 -->
+			<section>
+				<div class="tag">What IAM is · 3 of 3</div>
+				<div class="vblock">
+					<svg class="ico"><use href="#ico-building"/></svg>
+					<h2>Why centralise?</h2>
+					<p>One place for accounts, sign-in and policy, instead of one per app.</p>
+				</div>
+				<aside class="notes">Without central IAM, every app builds its own login, and every login is a new place to leak passwords.</aside>
+			</section>
+
+			<!-- Many apps problem -->
+			<section id="apps-slide">
+				<div class="tag">Why it matters</div>
+				<h2><span class="app-count">5</span> apps, <span class="bad app-count">5</span> password databases</h2>
+				<div class="apps">
+					<div class="app-tile">Gmail<svg class="ico"><use href="#ico-db"/></svg><small>own passwords</small></div>
+					<div class="app-tile">Slack<svg class="ico"><use href="#ico-db"/></svg><small>own passwords</small></div>
+					<div class="app-tile">Jira<svg class="ico"><use href="#ico-db"/></svg><small>own passwords</small></div>
+					<div class="app-tile">Salesforce<svg class="ico"><use href="#ico-db"/></svg><small>own passwords</small></div>
+					<div class="app-tile">GitHub<svg class="ico"><use href="#ico-db"/></svg><small>own passwords</small></div>
+					<div class="app-tile fragment">Zoom<svg class="ico"><use href="#ico-db"/></svg><small>own passwords</small></div>
+					<div class="app-tile fragment">Confluence<svg class="ico"><use href="#ico-db"/></svg><small>own passwords</small></div>
+					<div class="app-tile fragment">Dropbox<svg class="ico"><use href="#ico-db"/></svg><small>own passwords</small></div>
+					<div class="app-tile fragment">Workday<svg class="ico"><use href="#ico-db"/></svg><small>own passwords</small></div>
+					<div class="app-tile fragment">AWS<svg class="ico"><use href="#ico-db"/></svg><small>own passwords</small></div>
+				</div>
+				<p class="fragment center muted" style="margin-top:24px">Each one to secure, audit and reset.</p>
+				<div class="hub fragment">One IAM server: accounts, sign-in and policy in one place</div>
+				<aside class="notes">Start with five apps, then click to add one at a time. Every app is another password database to secure, audit and reset. IAM puts accounts, sign-in and policy in one place.</aside>
+			</section>
+
+			<!-- Joiner / leaver -->
+			<section>
+				<div class="tag">Example</div>
+				<h2>Day one and the last day</h2>
+				<div class="cols">
+					<div class="col center fragment fade-right">
+						<svg class="employee"><use href="#ico-happy"/></svg>
+						<h3 class="good">Day one</h3>
+						<p>A new hire gets access to five tools.</p>
+						<p class="muted small">One role assignment, done once.</p>
+					</div>
+					<div class="col center fragment fade-left">
+						<svg class="employee"><use href="#ico-happy"/></svg>
+						<h3 class="bad">Last day</h3>
+						<p>They lose all five, in one action.</p>
+						<p class="muted small">No tool is left with a forgotten account.</p>
+					</div>
+				</div>
+				<aside class="notes">Five tools on day one, all of them removed on the day they leave.</aside>
+			</section>
+
+			<!-- Authentication -->
+			<section>
+				<div class="tag">Authentication</div>
+				<h2>Authentication <span class="muted small">AuthN</span></h2>
+				<div class="steps">
+					<div class="step fragment"><svg class="ico"><use href="#ico-question"/></svg><div><h3>The question</h3><p>Who are you?</p></div></div>
+					<div class="step fragment"><svg class="ico"><use href="#ico-finger"/></svg><div><h3>Methods</h3><p>Password, passkey, one-time code</p></div></div>
+					<div class="step fragment"><svg class="ico"><use href="#ico-check"/></svg><div><h3>The output</h3><p>A verified identity. <span class="muted small">The ID the service asked for.</span></p></div></div>
+				</div>
+				<aside class="notes">Authentication (AuthN) proves who you are. The service in the skit wanted some ID; this is how that ID gets checked.</aside>
+			</section>
+
+			<!-- Authorisation -->
+			<section>
+				<div class="tag">Authorisation</div>
+				<h2>Authorisation <span class="muted small">AuthZ</span></h2>
+				<div class="steps">
+					<div class="step fragment"><svg class="ico"><use href="#ico-question"/></svg><div><h3>The question</h3><p>What are you allowed to do?</p></div></div>
+					<div class="step fragment"><svg class="ico"><use href="#ico-shield"/></svg><div><h3>Methods</h3><p>Roles, permissions, policies</p></div></div>
+					<div class="step fragment"><svg class="ico"><use href="#ico-check"/></svg><div><h3>The output</h3><p>Allow or deny, for one action. <span class="muted small">Carried to the service in the access token.</span></p></div></div>
+				</div>
+				<aside class="notes">Authorisation (AuthZ) decides what you may do once we know who you are.</aside>
+			</section>
+
+			<!-- 9. Hotel analogy -->
+			<section class="center">
+				<div class="tag">Memorable line</div>
+				<h2>A hotel key card</h2>
+				<svg class="keycard"><use href="#ico-keycard"/></svg>
+				<p class="quote" style="text-align:left; margin:0 auto; max-width:1300px">
+					Proves you are a guest <span class="accent">(AuthN)</span>.<br>
+					Opens your room, <span class="bad">not</span> the gym at night <span class="accent">(AuthZ)</span>.
+				</p>
+				<aside class="notes">
+					A hotel key card proves you are a guest (AuthN); it opens your room, not the gym at night (AuthZ).
+				</aside>
+			</section>
+
+			<!-- Doors -->
+			<section>
+				<div class="tag">One key card, two doors</div>
+				<div class="doors">
+					<div class="door fragment"><svg class="ico"><use href="#ico-door-open"/></svg><h3 class="good">Room 412</h3><p class="center">Your card opens it</p></div>
+					<div class="door fragment"><svg class="ico"><use href="#ico-door-locked"/></svg><h3 class="bad">Gym, at night</h3><p class="center">Your card cannot open it</p></div>
+				</div>
+				<aside class="notes">Same guest, same card. The room opens, the gym at night does not. That is authorisation.</aside>
+			</section>
+
+			<!-- 10. 401 vs 403 -->
+			<section>
+				<div class="tag">Common mix-up</div>
+				<h2>401 and 403 are not the same</h2>
+				<table class="codes">
+					<thead>
+						<tr><th>Code</th><th>Meaning</th><th>Layer</th></tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td class="code warn">401</td>
+							<td>Not authenticated. We don’t know who you are.</td>
+							<td class="muted">AuthN</td>
+						</tr>
+						<tr>
+							<td class="code bad">403</td>
+							<td>Authenticated, but not allowed to do this.</td>
+							<td class="muted">AuthZ</td>
+						</tr>
+					</tbody>
+				</table>
+				<aside class="notes">
+					Call out this mix-up. A 401 means not authenticated; a 403 means authenticated but not allowed.
+				</aside>
+			</section>
+
+			<!-- Users, groups, roles -->
+			<section>
+				<div class="tag">Users, roles and least privilege</div>
+				<h2>Users, groups and roles</h2>
+				<div class="diagram identity">
+					<div class="node"><svg class="ico"><use href="#ico-person"/></svg><b>User</b>one person or service</div>
+					<div class="arrow fragment" data-fragment-index="1">member of<span>→</span></div>
+					<div class="node fragment" data-fragment-index="1"><svg class="ico wide"><use href="#ico-group"/></svg><b>Group</b>“Marketing team”</div>
+					<div class="arrow fragment" data-fragment-index="2">gets<span>→</span></div>
+					<div class="node idp fragment" data-fragment-index="2"><svg class="ico"><use href="#ico-badge"/></svg><b>Role</b>editor: read, write, publish</div>
+				</div>
+				<p class="fragment center" data-fragment-index="3" style="margin-top:50px"><b>Assign roles, not individual permissions.</b> A group means one assignment covers a whole team.</p>
+				<aside class="notes">Users are people and services, each with a unique identity. Roles are named bundles of permissions, for example viewer, editor, admin. Groups collect users so one role assignment covers a whole team.</aside>
+			</section>
+
+			<!-- 12. Least privilege before/after -->
+			<section>
+				<div class="tag">Least privilege</div>
+				<h2>Start with no access, add only what the job needs</h2>
+				<div class="cols">
+					<div class="col">
+						<h3 class="bad">Before</h3>
+						<div class="perm">
+							<div class="x">role: admin</div>
+							<div class="x">role: editor</div>
+							<div class="x">role: viewer</div>
+						</div>
+						<p class="muted small" style="margin-top:14px">Everything, just in case.</p>
+					</div>
+					<div class="col">
+						<h3 class="good">After</h3>
+						<div class="perm">
+							<div class="y">role: viewer</div>
+						</div>
+						<p class="muted small" style="margin-top:14px">Only the job’s needs. Add more when there is a reason.</p>
+					</div>
+				</div>
+				<aside class="notes">
+					Least privilege: start with no access and add only what is needed. Show this before and after example on screen.
+					Example used here: a reporting analyst who only reads dashboards.
+				</aside>
+			</section>
+
+			<!-- Keycloak building blocks -->
+			<section>
+				<div class="tag">Preview</div>
+				<h2>Keycloak’s building blocks</h2>
+				<div class="diagram identity">
+					<div class="node"><svg class="ico"><use href="#ico-person"/></svg><b>Users</b>who signs in</div>
+					<div class="node"><svg class="ico wide"><use href="#ico-group"/></svg><b>Groups</b>teams of users</div>
+					<div class="node idp"><svg class="ico"><use href="#ico-badge"/></svg><b>Roles</b>what they can do</div>
+					<div class="node app"><svg class="ico"><use href="#ico-app"/></svg><b>Client</b>the app asking for sign-in</div>
+				</div>
+				<div class="hub" style="width:90%"><svg class="ico"><use href="#ico-building"/></svg> Realm: an isolated space that holds all of these</div>
+				<aside class="notes">Concepts only in this video. Realms, users, groups, roles and clients are introduced here so the next video makes sense.</aside>
+			</section>
+
+			<!-- 14. SSO -->
+			<section>
+				<div class="tag">Single sign-on</div>
+				<h2>Sign in once, reach many apps</h2>
+				<div class="diagram">
+					<div class="node"><svg class="ico"><use href="#ico-happy"/></svg><b>User</b>one sign-in</div>
+					<div class="arrow">→<span>SSO</span></div>
+					<div class="node app"><b>App A</b>mail</div>
+					<div class="node app"><b>App B</b>wiki</div>
+					<div class="node app"><b>App C</b>billing</div>
+				</div>
+				<p class="fragment center muted" style="margin-top:36px">Three standards do most of the work.</p>
+				<aside class="notes">
+					Single sign-on (SSO) lets a user sign in once and reach many apps. Three standards do most of the work.
+				</aside>
+			</section>
+
+			<!-- OAuth 2.0 -->
+			<section>
+				<div class="tag">The three standards</div>
+				<h2>OAuth 2.0 <span class="muted small">Open Authorization</span></h2>
+				<p>An <b>authorisation</b> framework that lets an app get limited access to a user’s resources on another service, using an <span class="accent">access token</span> instead of the user’s password.</p>
+				<p class="warn small">On its own, it does not tell the app who the user is.</p>
+				<div class="diagram fragment">
+					<div class="node"><svg class="ico"><use href="#ico-happy"/></svg><b>User</b>browser</div>
+					<div class="arrow">sign in<span>→</span></div>
+					<div class="node app"><svg class="ico"><use href="#ico-app"/></svg><b>App</b>never sees the password</div>
+					<div class="arrow">redirect<span>→</span></div>
+					<div class="node idp"><svg class="ico"><use href="#ico-service"/></svg><b>Authorisation server</b>user signs in here</div>
+					<div class="arrow">access token<span>→</span></div>
+					<div class="node app"><svg class="ico"><use href="#ico-app"/></svg><b>App</b>calls the API for the user</div>
+				</div>
+				<aside class="notes">OAuth 2.0 is delegated authorisation. The user signs in at the authorisation server and agrees to what the app may access.</aside>
+			</section>
+
+			<!-- OpenID Connect -->
+			<section>
+				<div class="tag">The three standards</div>
+				<h2>OpenID Connect <span class="muted small">OIDC</span></h2>
+				<p>An <b>identity</b> layer on top of OAuth 2.0 that lets an app verify who the user is, using a signed <span class="accent">ID token</span>.</p>
+				<p class="good small">This is what “Sign in with Google” uses.</p>
+				<div class="diagram fragment">
+					<div class="node"><svg class="ico"><use href="#ico-happy"/></svg><b>User</b>browser</div>
+					<div class="arrow">sign in<span>→</span></div>
+					<div class="node app"><svg class="ico"><use href="#ico-app"/></svg><b>App</b>never sees the password</div>
+					<div class="arrow">redirect<span>→</span></div>
+					<div class="node idp"><svg class="ico"><use href="#ico-service"/></svg><b>OpenID provider</b>user signs in here</div>
+					<div class="arrow">ID token<span>→</span></div>
+					<div class="node app"><svg class="ico"><use href="#ico-app"/></svg><b>App</b>knows who signed in</div>
+				</div>
+				<aside class="notes">OIDC adds the ID token on top of OAuth 2.0. This is what Sign in with Google uses.</aside>
+			</section>
+
+			<!-- SAML 2.0 -->
+			<section>
+				<div class="tag">The three standards</div>
+				<h2>SAML 2.0 <span class="muted small">Security Assertion Markup Language</span></h2>
+				<p>An <b>XML-based</b> standard for passing authentication and authorisation data from an identity provider to a service provider (the app), as a signed <span class="accent">assertion</span>.</p>
+				<p class="muted small">Common in enterprise apps and corporate portals.</p>
+				<div class="diagram fragment">
+					<div class="node"><svg class="ico"><use href="#ico-happy"/></svg><b>User</b>browser</div>
+					<div class="arrow">sign in<span>→</span></div>
+					<div class="node app"><svg class="ico"><use href="#ico-app"/></svg><b>App</b>never sees the password</div>
+					<div class="arrow">redirect<span>→</span></div>
+					<div class="node idp"><svg class="ico"><use href="#ico-service"/></svg><b>Identity provider</b>user signs in here</div>
+					<div class="arrow">assertion<span>→</span></div>
+					<div class="node app"><svg class="ico"><use href="#ico-app"/></svg><b>App</b>trusts it and signs you in</div>
+				</div>
+				<aside class="notes">SAML 2.0 is XML-based single sign-on. The app is called the service provider.</aside>
+			</section>
+
+			<!-- 17. How Keycloak ties it together -->
+			<section>
+				<div class="tag">How Keycloak ties it together</div>
+				<h2>Keycloak is the identity provider</h2>
+				<p>An open-source identity and access management server. It speaks <span class="accent">OAuth 2.0</span>, <span class="accent">OpenID Connect</span> and <span class="accent">SAML</span>.</p>
+				<div class="cards">
+					<div class="card"><h3>Realm</h3><p>An isolated space for users, roles and clients. One realm per product or environment.</p></div>
+					<div class="card"><h3>Client</h3><p>An app that asks Keycloak to sign users in.</p></div>
+					<div class="card"><h3>Users, roles, groups</h3><p>The objects from the previous section, managed in one admin console.</p></div>
+				</div>
+				<aside class="notes">
+					Keycloak is an open-source identity and access management server. It is the identity provider in the flow from the last section.
+					Realm: one per product or environment. Client: the app that asks Keycloak to sign users in.
+				</aside>
+			</section>
+
+			<!-- 18. Flow -->
+			<section>
+				<div class="tag">The sign-in loop</div>
+				<h2>App redirects, user signs in, tokens return</h2>
+				<div class="diagram">
+					<div class="node app"><b>Client app</b>asks to sign in</div>
+					<div class="arrow">1 · redirect<span>→</span></div>
+					<div class="node idp"><svg class="ico"><use href="#ico-service"/></svg><b>Keycloak</b>realm login page</div>
+					<div class="arrow">2 · tokens<span>→</span></div>
+					<div class="node app"><b>Client app</b>reads the roles</div>
+				</div>
+				<aside class="notes">
+					Flow: the app redirects to Keycloak, the user signs in, Keycloak returns tokens to the app.
+				</aside>
+			</section>
+
+			<!-- Next video -->
+			<section data-background-gradient="linear-gradient(135deg,#0f1420 0%,#16264a 100%)" class="center">
+				<div class="tag">Next video</div>
+				<h1 style="font-size:2.2em; text-align:center">Next time we will try to do a hands-on on how to use <span class="accent">Keycloak</span> for this.</h1>
+				<aside class="notes">Closing line: next time we will try to do a hands-on on how to use Keycloak for this.</aside>
+			</section>
+
+		</div>
+	</div>
+
+	<script src="dist/reveal.js"></script>
+	<script src="dist/plugin/notes.js"></script>
+	<script>
+		Reveal.initialize({
+			width: 1920,
+			height: 1080,
+			margin: 0.06,
+			hash: true,
+			controls: true,
+			progress: true,
+			slideNumber: 'c/t',
+			transition: 'slide',
+			plugins: [RevealNotes]
+		});
+
+		// Keep the "Why it matters" heading in step with the apps on screen
+		function countApps() {
+			const n = document.querySelectorAll('#apps-slide .app-tile:not(.fragment), #apps-slide .app-tile.visible').length;
+			document.querySelectorAll('#apps-slide .app-count').forEach(el => el.textContent = n);
+		}
+		['ready', 'slidechanged', 'fragmentshown', 'fragmenthidden'].forEach(e => Reveal.on(e, countApps));
+	</script>
+</body>
+
+</html>
